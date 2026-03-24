@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>⚡ Cyber Rain Survival Game</title>
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: 'Poppins', sans-serif;
+  background: radial-gradient(circle, #0f2027, #000);
+  color: #00ffe7;
+}
+
+/* Rain */
+.rain {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+.drop {
+  position: absolute;
+  width: 2px;
+  height: 25px;
+  background: rgba(0,255,255,0.5);
+  animation: fall linear infinite;
+}
+@keyframes fall {
+  to { transform: translateY(100vh); }
+}
+
+/* Lightning */
+@keyframes lightning {
+  0%,95%,100% { opacity: 1; }
+  96%,97% { opacity: 0.2; }
+}
+body {
+  animation: lightning 5s infinite;
+}
+
+/* Game UI */
+.game {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  width: 380px;
+  padding: 20px;
+  border-radius: 20px;
+  backdrop-filter: blur(15px);
+  background: rgba(0,0,0,0.5);
+  text-align: center;
+  box-shadow: 0 0 30px #00ffe7;
+}
+
+h1 {
+  font-size: 24px;
+  text-shadow: 0 0 10px #00ffe7;
+}
+
+button {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  padding: 10px;
+  border: none;
+  border-radius: 10px;
+  background: black;
+  color: #00ffe7;
+  cursor: pointer;
+  box-shadow: 0 0 10px #00ffe7;
+  transition: 0.3s;
+}
+button:hover {
+  transform: scale(1.05);
+}
+
+/* Stats */
+.stats {
+  margin: 10px 0;
+  font-size: 16px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="rain" id="rain"></div>
+
+<div class="game">
+  <h1>⚡ Cyber Rain Survival</h1>
+  <div class="stats">
+    ❤️ Health: <span id="health">3</span> |
+    🎯 Score: <span id="score">0</span> |
+    🧠 Level: <span id="level">1</span>
+  </div>
+
+  <h2 id="question">Press Start 🚀</h2>
+  <div id="options"></div>
+
+  <button onclick="startGame()">START</button>
+</div>
+
+<script>
+// Rain generator
+const rain = document.getElementById("rain");
+for (let i = 0; i < 150; i++) {
+  let drop = document.createElement("div");
+  drop.classList.add("drop");
+  drop.style.left = Math.random() * 100 + "vw";
+  drop.style.animationDuration = (Math.random() * 0.8 + 0.4) + "s";
+  rain.appendChild(drop);
+}
+
+// Quiz data
+const quiz = [
+  {q:"HTML is?", o:["Language","Framework","Database"], a:0},
+  {q:"CSS used for?", o:["Logic","Design","Server"], a:1},
+  {q:"JS is?", o:["Style","Programming","Markup"], a:1},
+  {q:"CPU stands for?", o:["Central Processing Unit","Control Panel Unit","Computer Power Unit"], a:0},
+  {q:"Internet protocol?", o:["HTTP","RAM","SSD"], a:0}
+];
+
+let index=0, score=0, health=3, level=1;
+
+function startGame(){
+  index=0; score=0; health=3; level=1;
+  updateStats();
+  showQ();
+}
+
+function showQ(){
+  if(index>=quiz.length){
+    level++;
+    index=0;
+  }
+
+  if(health<=0){
+    document.getElementById("question").innerHTML="💀 GAME OVER";
+    document.getElementById("options").innerHTML="";
+    return;
+  }
+
+  let q=quiz[index];
+  document.getElementById("question").innerHTML=q.q;
+
+  let html="";
+  q.o.forEach((opt,i)=>{
+    html+=`<button onclick="check(${i})">${opt}</button>`;
+  });
+
+  document.getElementById("options").innerHTML=html;
+}
+
+function check(i){
+  if(i===quiz[index].a){
+    score++;
+  } else {
+    health--;
+  }
+  index++;
+  updateStats();
+  showQ();
+}
+
+function updateStats(){
+  document.getElementById("score").innerText=score;
+  document.getElementById("health").innerText=health;
+  document.getElementById("level").innerText=level;
+}
+</script>
+
+</body>
+</html>
